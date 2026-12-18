@@ -20,7 +20,7 @@ interface FakeFiber {
  * 构造 ctx 桩。
  *
  * ctx.plugin 返回假 fiber（非 thenable 时 allSettled 视作已启动；fail 集合内的名字返回
- * rejected thenable 以模拟启动失败），ctx.tools.schemas 返回空工具表，ctx.agents.list 由用例控制。
+ * rejected thenable 以模拟启动失败），ctx.tools.getAll 返回空工具表，ctx.agents.list 由用例控制。
  *
  * ctx 桩**始终**模拟 cordis 的 ReflectService 守卫：本插件未在 inject 中声明 `agents`，
  * 因此任何对 `ctx.agents` 的访问都会抛错——空闲保护必须走注入的 `listAgents`。
@@ -33,7 +33,7 @@ function fakeCtx(
 ) {
   const fibers: FakeFiber[] = []
   const ctx = {
-    tools: { schemas: () => [] },
+    tools: { getAll: () => [] },
     plugin: (_plugin: unknown, config: FakeFiber['config']) => {
       const name = String(config.serverName)
       const fiber: FakeFiber = { config, disposed: false }

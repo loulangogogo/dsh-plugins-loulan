@@ -2,6 +2,7 @@
  * @fileoverview MCP serverName 命名与 .mcp.json 条目映射。
  */
 import { createHash } from 'node:crypto'
+import { Config as mcpClientConfig } from '@deepseek-ai/dsh-mcp-client'
 import type { Config as McpClientConfig } from '@deepseek-ai/dsh-mcp-client'
 import { isRecord, asStringArray, asStringRecord } from './parse.js'
 
@@ -53,6 +54,7 @@ export function suffixedServerName(base: string, suffix: string): string {
  * @param raw - 该条目的原始配置值（期望是对象）
  * @param projectDir - 该 .mcp.json 所在目录，作为 stdio 子进程的默认 cwd
  * @param uniqueSuffix - 方案 B：按 agent 派生唯一后缀，避免同工作区多会话重复挂载冲突
+ * 配置先经 mcp-client 的 Config schema 解析，补齐 harness 新增的默认字段。
  * @returns 成功时携带 mcp-client 配置；失败时携带原因
  */
 export function mapServer(
@@ -75,7 +77,7 @@ export function mapServer(
   if (command) {
     return {
       ok: true,
-      config: {
+      config: mcpClientConfig({
         transport: 'stdio',
         serverName: mountedName,
         command,
@@ -84,21 +86,21 @@ export function mapServer(
         cwd: typeof raw.cwd === 'string' ? raw.cwd : projectDir,
         toolCallTimeoutMs: DEFAULT_TOOL_CALL_TIMEOUT_MS,
         failOnStartupError: false,
-      },
+      }),
     }
   }
 
   if (url) {
     return {
       ok: true,
-      config: {
+      config: mcpClientConfig({
         transport: 'streamable-http',
         serverName: mountedName,
         url,
         headers: asStringRecord(raw.headers),
         toolCallTimeoutMs: DEFAULT_TOOL_CALL_TIMEOUT_MS,
         failOnStartupError: false,
-      },
+      }),
     }
   }
 

@@ -136,8 +136,8 @@ function toolNamesForServer(ctx: Context, serverName: string): string[] {
   const prefix = `mcp__${serverName}__`
   try {
     return ctx.tools
-      .schemas(scopeOf(ctx))
-      .map((schema) => schema.name)
+      .getAll(scopeOf(ctx))
+      .map((tool) => tool.name)
       .filter((name) => name.startsWith(prefix))
       .map((name) => name.slice(prefix.length))
   } catch (error) {
